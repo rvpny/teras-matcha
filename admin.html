@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin (CMS) — Teras Matcha</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#F2F5EC; --surface:#FFFFFF; --ink:#182315; --muted:#556351; --accent:#365314; --border:#D9E2CE; --radius:14px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; display:flex; }
+    h1,h2,h3,.serif { font-family:'DM Serif Display',Georgia,serif; font-weight:400; }
+    button { font-family:inherit; cursor:pointer; border:none; background:none; }
+    a { color:inherit; text-decoration:none; }
+    .sidebar { width:260px; background:var(--accent); color:#fff; padding:24px 18px; display:flex; flex-direction:column; gap:24px; flex-shrink:0; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px; padding:0 8px; }
+    .brand__mark { width:36px; height:36px; border-radius:10px; background:#fff; color:var(--accent); display:grid; place-items:center; font-family:'DM Serif Display',serif; font-size:17px; }
+    .side-nav { display:grid; gap:6px; }
+    .side-btn { text-align:left; padding:11px 14px; border-radius:10px; color:rgba(255,255,255,.78); font-size:14px; font-weight:600; }
+    .side-btn:hover { background:rgba(255,255,255,.1); color:#fff; }
+    .side-btn.is-active { background:#fff; color:var(--accent); }
+    .side-foot { margin-top:auto; padding-top:16px; border-top:1px solid rgba(255,255,255,.14); }
+    .back-link { display:flex; align-items:center; justify-content:center; padding:10px 14px; border-radius:10px; background:rgba(255,255,255,.14); color:#fff; font-size:13px; font-weight:600; }
+    .main { flex:1; padding:28px 34px; overflow-y:auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:26px; flex-wrap:wrap; }
+    .topbar h1 { font-size:28px; }
+    .badge-live { background:#ECFCCB; color:#3F6212; padding:6px 12px; border-radius:99px; font-size:12px; font-weight:700; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:26px; }
+    .kpi { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; }
+    .kpi__lbl { font-size:12px; color:var(--muted); font-weight:600; text-transform:uppercase; }
+    .kpi__val { font-size:26px; font-weight:700; color:var(--accent); margin-top:6px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-bottom:22px; }
+    .card h2 { font-size:22px; margin-bottom:16px; }
+    .panel { display:none; } .panel.is-active { display:block; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .field { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .field label { font-size:13px; font-weight:600; }
+    .field input,.field select,.field textarea { padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:14px; background:#F9FBF6; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:600; }
+    .btn--primary { background:var(--accent); color:#fff; }
+    .btn--outline { border:1px solid var(--border); background:#fff; color:var(--ink); }
+    .btn--danger { background:#FEE2E2; color:#991B1B; padding:6px 12px; border-radius:8px; font-size:12px; }
+    table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    th,td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--border); }
+    th { font-size:12px; text-transform:uppercase; color:var(--muted); }
+    .pill { display:inline-block; padding:3px 10px; border-radius:99px; font-size:11.5px; font-weight:700; background:#ECFCCB; color:#3F6212; }
+    .toast { position:fixed; bottom:24px; right:24px; background:var(--ink); color:#fff; padding:12px 20px; border-radius:12px; font-size:14px; display:none; z-index:99; }
+    .toast.is-show { display:block; }
+    @media (max-width:920px) { body{flex-direction:column;} .sidebar{width:100%;} .kpi-grid{grid-template-columns:repeat(2,1fr);} .form-grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand__mark">TM</span><span>Teras Matcha CMS</span></div>
+    <nav class="side-nav" id="sideNav">
+      <button class="side-btn is-active" data-tab="overview">Overview</button>
+      <button class="side-btn" data-tab="cms">Konten Web</button>
+      <button class="side-btn" data-tab="products">Kelola Matcha & Kue</button>
+      <button class="side-btn" data-tab="orders">Pesanan Masuk</button>
+      <button class="side-btn" data-tab="leads">Prospek Kafe & Event</button>
+    </nav>
+    <div class="side-foot"><a href="index.html" class="back-link">← Lihat Website</a></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="pageTitle">Overview Dashboard</h1><p style="font-size:13.5px;color:var(--muted);">Kelola katalog bubuk matcha, dessert, pesanan, dan suplai kafe.</p></div>
+      <span class="badge-live">CMS Terhubung ke Storefront</span>
+    </div>
+    <section class="panel is-active" id="tab-overview">
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi__lbl">Total Produk</div><div class="kpi__val" id="kpiProducts">0</div></div>
+        <div class="kpi"><div class="kpi__lbl">Pesanan Masuk</div><div class="kpi__val" id="kpiOrders">0</div></div>
+        <div class="kpi"><div class="kpi__lbl">Prospek Kafe</div><div class="kpi__val" id="kpiLeads">0</div></div>
+        <div class="kpi"><div class="kpi__lbl">Nilai Pesanan</div><div class="kpi__val" id="kpiRevenue">Rp 0</div></div>
+      </div>
+      <div class="card"><h2>Ringkasan Aktivitas</h2><div id="overviewRecent"></div></div>
+    </section>
+    <section class="panel" id="tab-cms">
+      <div class="card"><h2>Edit Konten Landing Page</h2>
+        <form id="cmsForm">
+          <div class="form-grid"><div class="field"><label>Nama Brand</label><input type="text" id="cmsBrand"></div><div class="field"><label>Badge Hero</label><input type="text" id="cmsTag"></div></div>
+          <div class="field"><label>Teks Notifikasi Promo</label><input type="text" id="cmsPromo"></div>
+          <div class="field"><label>Judul Utama (Hero H1)</label><input type="text" id="cmsTitle"></div>
+          <div class="field"><label>Subjudul Hero</label><textarea id="cmsSubtitle" rows="3"></textarea></div>
+          <div class="form-grid"><div class="field"><label>Alamat Tea Bar</label><input type="text" id="cmsAddr"></div><div class="field"><label>Kontak WhatsApp</label><input type="text" id="cmsWa"></div></div>
+          <div style="display:flex;gap:10px;"><button type="submit" class="btn btn--primary">Simpan Perubahan</button><button type="button" class="btn btn--outline" id="resetCmsBtn">Reset Default</button></div>
+        </form>
+      </div>
+    </section>
+    <section class="panel" id="tab-products">
+      <div class="card"><h2>Tambah Produk Matcha / Dessert</h2>
+        <form id="addProdForm">
+          <div class="form-grid"><div class="field"><label>Nama Produk</label><input type="text" id="npName" required placeholder="Contoh: Matcha Tiramisu Box"></div><div class="field"><label>Kategori</label><select id="npCat"><option>Matcha Powder</option><option>Matcha Dessert</option><option>Brewing Kit</option></select></div></div>
+          <div class="form-grid"><div class="field"><label>Harga (Rp)</label><input type="number" id="npPrice" required placeholder="120000"></div><div class="field"><label>Deskripsi Singkat</label><input type="text" id="npDesc" required placeholder="Keterangan grade & porsi"></div></div>
+          <button type="submit" class="btn btn--primary">+ Tambah ke Katalog</button>
+        </form>
+      </div>
+      <div class="card"><h2>Daftar Produk Aktif</h2><table><thead><tr><th>Produk</th><th>Kategori</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="admProdBody"></tbody></table></div>
+    </section>
+    <section class="panel" id="tab-orders"><div class="card"><h2>Pesanan Masuk</h2><table><thead><tr><th>ID</th><th>Pelanggan</th><th>Item</th><th>Total</th><th>Status</th></tr></thead><tbody id="admOrdBody"></tbody></table></div></section>
+    <section class="panel" id="tab-leads"><div class="card"><h2>Prospek Kafe & Event</h2><table><thead><tr><th>Tanggal</th><th>Nama & WA</th><th>Kebutuhan</th><th>Estimasi</th><th>Catatan</th></tr></thead><tbody id="admLeadBody"></tbody></table></div></section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+    const DEFAULT_CONTENT = { brandName:'Teras Matcha', promoText:'Gratis Bamboo Whisk (Chasen) untuk pembelian Matcha Ceremonial Kit 100g.', heroTag:'Ceremonial Uji Matcha & Dessert Bar', heroTitle:'Matcha Uji Otentik & Dessert Artisan, Segar untuk Ritual Harian maupun Kafe.', heroSubtitle:'Bubuk teh hijau Uji grade ceremonial, hojicha panggang aromatik, serta mille crepes lembut dalam satu platform.', footAddr:'Jl. Darmo Permai No. 38, Surabaya', footWa:'WhatsApp: +62 817-3344-5566' };
+    const DEFAULT_PRODUCTS = [
+      { id:1, name:'Uji Ceremonial Matcha (First Harvest)', cat:'Matcha Powder', price:245000, desc:'Warna hijau zamrud cerah dengan rasa umami lembut tanpa pahit.', variants:['Tin 50g','Pouch 100g'], img:'https://images.unsplash.com/photo-1582793988951-9aed5509eb97?auto=format&fit=crop&w=700&q=80' },
+      { id:2, name:'Kyoto Roasted Hojicha Powder', cat:'Matcha Powder', price:165000, desc:'Teh hijau panggang rendah kafein dengan aroma karamel hangat.', variants:['Tin 50g','Pouch 100g'], img:'https://images.unsplash.com/photo-1563822249548-9a72b6353cd1?auto=format&fit=crop&w=700&q=80' },
+      { id:3, name:'Matcha Mille Crepes (Whole / Slice)', cat:'Matcha Dessert', price:265000, desc:'20 lapis crepe tipis dengan krim diplomat matcha Uji.', variants:['Box 4 Slice','Whole 18cm'], img:'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=700&q=80' },
+      { id:4, name:'Matcha Burnt Cheesecake', cat:'Matcha Dessert', price:195000, desc:'Basque cheesecake dengan bagian tengah lumer matcha Uji.', variants:['14cm','20cm'], img:'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=700&q=80' },
+      { id:5, name:'Chasen Bamboo Whisk & Chawan Set', cat:'Brewing Kit', price:290000, desc:'Set mangkuk keramik, pengocok bambu, dan chashaku.', variants:['Moss','Ivory'], img:'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=700&q=80' },
+      { id:6, name:'Home Matcha Latte Starter Box', cat:'Brewing Kit', price:365000, desc:'50g Ceremonial Matcha, chasen bambu, dan sirup madu.', variants:['Set Lengkap'], img:'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=700&q=80' }
+    ];
+    const loadJSON = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
+    const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('is-show'); setTimeout(() => t.classList.remove('is-show'), 2600); };
+    let content = loadJSON('tm_content', DEFAULT_CONTENT), products = loadJSON('tm_products', DEFAULT_PRODUCTS), orders = loadJSON('tm_orders', []), leads = loadJSON('tm_leads', []);
+    const titles = { overview:'Overview Dashboard', cms:'Pengaturan Konten Web', products:'Kelola Matcha & Kue', orders:'Pesanan Masuk', leads:'Prospek Kafe & Event' };
+    sideNav.onclick = e => { const btn = e.target.closest('.side-btn'); if (!btn) return; document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('is-active')); document.querySelectorAll('.panel').forEach(p=>p.classList.remove('is-active')); btn.classList.add('is-active'); document.getElementById('tab-'+btn.dataset.tab).classList.add('is-active'); pageTitle.textContent = titles[btn.dataset.tab]; };
+    function renderAll() {
+      kpiProducts.textContent = products.length; kpiOrders.textContent = orders.length; kpiLeads.textContent = leads.length; kpiRevenue.textContent = rp(orders.reduce((s,o)=>s+Number(o.total||0),0));
+      overviewRecent.innerHTML = orders.length||leads.length ? `<p style="font-size:14px;">Terdapat <strong>${orders.length} pesanan</strong> dan <strong>${leads.length} prospek kafe</strong>.</p>` : '<p style="font-size:14px;color:var(--muted);">Belum ada pesanan atau prospek masuk.</p>';
+      cmsBrand.value=content.brandName; cmsTag.value=content.heroTag; cmsPromo.value=content.promoText; cmsTitle.value=content.heroTitle; cmsSubtitle.value=content.heroSubtitle; cmsAddr.value=content.footAddr; cmsWa.value=content.footWa;
+      admProdBody.innerHTML = products.map((p,i)=>`<tr><td><strong>${p.name}</strong></td><td>${p.cat}</td><td>${rp(p.price)}</td><td><button class="btn--danger" onclick="delProd(${i})">Hapus</button></td></tr>`).join('');
+      admOrdBody.innerHTML = orders.map(o=>`<tr><td>${o.id}</td><td><strong>${o.customer}</strong><br>${o.wa}</td><td>${o.items}</td><td>${rp(o.total)}</td><td><span class="pill">${o.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">Belum ada pesanan.</td></tr>';
+      admLeadBody.innerHTML = leads.map(l=>`<tr><td>${l.date}</td><td><strong>${l.name}</strong><br>${l.wa}</td><td>${l.type}</td><td>${l.budget}</td><td>${l.note}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">Belum ada prospek.</td></tr>';
+    }
+    window.delProd = i => { products.splice(i,1); saveJSON('tm_products', products); renderAll(); toast('Produk dihapus.'); };
+    cmsForm.onsubmit = e => { e.preventDefault(); content={ brandName:cmsBrand.value, heroTag:cmsTag.value, promoText:cmsPromo.value, heroTitle:cmsTitle.value, heroSubtitle:cmsSubtitle.value, footAddr:cmsAddr.value, footWa:cmsWa.value }; saveJSON('tm_content', content); toast('Konten disimpan.'); };
+    resetCmsBtn.onclick = () => { content={...DEFAULT_CONTENT}; saveJSON('tm_content', content); renderAll(); toast('Reset ke default.'); };
+    addProdForm.onsubmit = e => { e.preventDefault(); products.unshift({ id:Date.now(), name:npName.value, cat:npCat.value, price:Number(npPrice.value||0), desc:npDesc.value, variants:['50g','100g'], img:'https://images.unsplash.com/photo-1582793988951-9aed5509eb97?auto=format&fit=crop&w=700&q=80' }); saveJSON('tm_products', products); e.target.reset(); renderAll(); toast('Produk ditambahkan.'); };
+    renderAll();
+  </script>
+</body>
+</html>
