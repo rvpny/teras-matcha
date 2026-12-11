@@ -58,7 +58,6 @@
       <button class="side-btn is-active" data-tab="overview">Overview</button>
       <button class="side-btn" data-tab="cms">Konten Web</button>
       <button class="side-btn" data-tab="products">Kelola Matcha & Kue</button>
-      <button class="side-btn" data-tab="orders">Pesanan Masuk</button>
       <button class="side-btn" data-tab="leads">Prospek Kafe & Event</button>
     </nav>
     <div class="side-foot"><a href="index.html" class="back-link">← Lihat Website</a></div>
@@ -71,9 +70,9 @@
     <section class="panel is-active" id="tab-overview">
       <div class="kpi-grid">
         <div class="kpi"><div class="kpi__lbl">Total Produk</div><div class="kpi__val" id="kpiProducts">0</div></div>
-        <div class="kpi"><div class="kpi__lbl">Pesanan Masuk</div><div class="kpi__val" id="kpiOrders">0</div></div>
         <div class="kpi"><div class="kpi__lbl">Prospek Kafe</div><div class="kpi__val" id="kpiLeads">0</div></div>
-        <div class="kpi"><div class="kpi__lbl">Nilai Pesanan</div><div class="kpi__val" id="kpiRevenue">Rp 0</div></div>
+        <div class="kpi"><div class="kpi__lbl">Alur Order</div><div class="kpi__val" style="font-size:18px;">WhatsApp</div></div>
+        <div class="kpi"><div class="kpi__lbl">Status CMS</div><div class="kpi__val" style="font-size:18px;">Aktif</div></div>
       </div>
       <div class="card"><h2>Ringkasan Aktivitas</h2><div id="overviewRecent"></div></div>
     </section>
@@ -99,7 +98,6 @@
       </div>
       <div class="card"><h2>Daftar Produk Aktif</h2><table><thead><tr><th>Produk</th><th>Kategori</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="admProdBody"></tbody></table></div>
     </section>
-    <section class="panel" id="tab-orders"><div class="card"><h2>Pesanan Masuk</h2><table><thead><tr><th>ID</th><th>Pelanggan</th><th>Item</th><th>Total</th><th>Status</th></tr></thead><tbody id="admOrdBody"></tbody></table></div></section>
     <section class="panel" id="tab-leads"><div class="card"><h2>Prospek Kafe & Event</h2><table><thead><tr><th>Tanggal</th><th>Nama & WA</th><th>Kebutuhan</th><th>Estimasi</th><th>Catatan</th></tr></thead><tbody id="admLeadBody"></tbody></table></div></section>
   </main>
   <div class="toast" id="toast"></div>
@@ -117,15 +115,14 @@
     const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
     const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('is-show'); setTimeout(() => t.classList.remove('is-show'), 2600); };
-    let content = loadJSON('tm_content', DEFAULT_CONTENT), products = loadJSON('tm_products', DEFAULT_PRODUCTS), orders = loadJSON('tm_orders', []), leads = loadJSON('tm_leads', []);
-    const titles = { overview:'Overview Dashboard', cms:'Pengaturan Konten Web', products:'Kelola Matcha & Kue', orders:'Pesanan Masuk', leads:'Prospek Kafe & Event' };
+    let content = loadJSON('tm_content', DEFAULT_CONTENT), products = loadJSON('tm_products', DEFAULT_PRODUCTS), leads = loadJSON('tm_leads', []);
+    const titles = { overview:'Overview Dashboard', cms:'Pengaturan Konten Web', products:'Kelola Matcha & Kue', leads:'Prospek Kafe & Event' };
     sideNav.onclick = e => { const btn = e.target.closest('.side-btn'); if (!btn) return; document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('is-active')); document.querySelectorAll('.panel').forEach(p=>p.classList.remove('is-active')); btn.classList.add('is-active'); document.getElementById('tab-'+btn.dataset.tab).classList.add('is-active'); pageTitle.textContent = titles[btn.dataset.tab]; };
     function renderAll() {
-      kpiProducts.textContent = products.length; kpiOrders.textContent = orders.length; kpiLeads.textContent = leads.length; kpiRevenue.textContent = rp(orders.reduce((s,o)=>s+Number(o.total||0),0));
-      overviewRecent.innerHTML = orders.length||leads.length ? `<p style="font-size:14px;">Terdapat <strong>${orders.length} pesanan</strong> dan <strong>${leads.length} prospek kafe</strong>.</p>` : '<p style="font-size:14px;color:var(--muted);">Belum ada pesanan atau prospek masuk.</p>';
+      kpiProducts.textContent = products.length; kpiLeads.textContent = leads.length;
+      overviewRecent.innerHTML = leads.length ? `<p style="font-size:14px;">Terdapat <strong>${leads.length} prospek kafe</strong>.</p>` : '<p style="font-size:14px;color:var(--muted);">Belum ada prospek masuk.</p>';
       cmsBrand.value=content.brandName; cmsTag.value=content.heroTag; cmsPromo.value=content.promoText; cmsTitle.value=content.heroTitle; cmsSubtitle.value=content.heroSubtitle; cmsAddr.value=content.footAddr; cmsWa.value=content.footWa;
       admProdBody.innerHTML = products.map((p,i)=>`<tr><td><strong>${p.name}</strong></td><td>${p.cat}</td><td>${rp(p.price)}</td><td><button class="btn--danger" onclick="delProd(${i})">Hapus</button></td></tr>`).join('');
-      admOrdBody.innerHTML = orders.map(o=>`<tr><td>${o.id}</td><td><strong>${o.customer}</strong><br>${o.wa}</td><td>${o.items}</td><td>${rp(o.total)}</td><td><span class="pill">${o.status}</span></td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">Belum ada pesanan.</td></tr>';
       admLeadBody.innerHTML = leads.map(l=>`<tr><td>${l.date}</td><td><strong>${l.name}</strong><br>${l.wa}</td><td>${l.type}</td><td>${l.budget}</td><td>${l.note}</td></tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted)">Belum ada prospek.</td></tr>';
     }
     window.delProd = i => { products.splice(i,1); saveJSON('tm_products', products); renderAll(); toast('Produk dihapus.'); };
